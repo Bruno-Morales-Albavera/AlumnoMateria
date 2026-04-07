@@ -1,0 +1,27 @@
+﻿@model IEnumerable<ML.Materia>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Costo</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var materia in Model)
+        {
+            <tr>
+                <td>@materia.nombre</td>
+                <td>@materia.costo</td>
+                <td>
+                    <a href="javascript:void(0);"
+                       class="btn btn-danger btn-sm"
+                       onclick="eliminarMateria(@materia.IdAlumnoMateria)">
+                        Eliminar
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

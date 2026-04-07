@@ -1,0 +1,104 @@
+﻿@model IEnumerable<ML.Materia>
+@{
+    ViewData["Title"] = "Asignar Materias";
+    var idAlumno = ViewBag.IdAlumno;
+}
+
+<h2>Asignar Materias al Alumno @idAlumno</h2>
+
+<div class="mb-3">
+    <label for="materiaSelect" class="form-label">Selecciona una materia:</label>
+    <select id="materiaSelect" class="form-select">
+        <option value="">-- Selecciona --</option>
+        @foreach (var materia in Model)
+        {
+            <option value="@materia.idMateria">@materia.nombre - $@materia.costo</option>
+        }
+    </select>
+</div>
+
+<button id="btnAgregar" class="btn btn-primary mb-3">Agregar Materia</button>
+@Html.ActionLink("Regresar", "GetAll", "Materias", null, new { @class = "btn btn-secondary mb-3" })
+
+<hr />
+
+<h4>Materias inscritas</h4>
+<table class="table table-bordered" id="tablaMaterias">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Costo</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Se llenará automáticamente -->
+    </tbody>
+</table>
+
+<h4>Total: $<span id="totalCosto">0</span></h4>
+
+@section Scripts {
+    <script>
+        $("#btnAgregar").click(function () {
+            var idMateria = $("#materiaSelect").val();
+            if (idMateria) {
+                $.ajax({
+                    url: '/AlumnoMaterias/Asignar',
+                    type: 'POST',
+                    data: { IdAlumno: '@idAlumno', IdMateria: idMateria },
+                    success: function (response) {
+                        if (response.success) {
+                            cargarMaterias();
+                            cargarTotal();
+                        } else {
+                            alert(response.message);
+                        }
+                    }
+                });
+            } else {
+                alert("Selecciona una materia.");
+            }
+        });
+
+                function cargarMaterias() {
+            $.ajax({
+                url: '/AlumnoMaterias/MateriasInscritas?idAlumno=@idAlumno',
+                type: 'GET',
+                success: function (html) {
+                    $("#tablaMaterias").html(html);
+                }
+            });
+        }
+
+        function eliminarMateria(idMateria) {
+            $.ajax({
+                url: '/AlumnoMaterias/Delete?idAlumnoMateria=' + idMateria,
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        cargarMaterias();
+                        cargarTotal();
+                    } else {
+                        alert(response.message);
+                    }
+                }
+            });
+        }
+
+        function cargarTotal() {
+            $.ajax({
+                url: '/AlumnoMaterias/GetTotalCosto?idAlumno=@idAlumno',
+                type: 'GET',
+                success: function (response) {
+                    $("#totalCosto").text(response.total);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            cargarMaterias();
+            cargarTotal();
+        });
+    </script>
+}

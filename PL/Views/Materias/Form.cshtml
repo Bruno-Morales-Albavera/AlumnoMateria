@@ -1,0 +1,48 @@
+﻿@model ML.Materia
+
+@{
+    ViewData["Title"] = Model.idMateria == 0 ? "Agregar Materia" : "Editar Materia";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+@using (Html.BeginForm("Form", "Materias", FormMethod.Post, new { id = "formMateria" }))
+{
+    @Html.HiddenFor(m => m.idMateria)
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.nombre, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.nombre, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.nombre, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.costo, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.costo, new { @class = "form-control", type = "number", step = "0.01" })
+        @Html.ValidationMessageFor(m => m.costo, "", new { @class = "text-danger" })
+    </div>
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+    @Html.ActionLink("Cancelar", "GetAll", "Materias", null, new { @class = "btn btn-secondary" })
+}
+
+@section Scripts {
+    <script>
+        $("#formMateria").submit(function (e) {
+            e.preventDefault();
+            $.ajax({
+                url: '/Materias/Form',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function (response) {
+                    if (response.success) {
+                        alert("Materia guardada correctamente");
+                        window.location.href = '/Materias/GetAll';
+                    } else {
+                        alert(response.message);
+                    }
+                }
+            });
+        });
+    </script>
+}

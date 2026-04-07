@@ -1,0 +1,40 @@
+﻿@model IEnumerable<ML.Alumno>
+
+@{
+    ViewData["Title"] = "Gestión de Alumnos";
+}
+
+<h2>@ViewData["Title"]</h2>
+@Html.ActionLink("Agregar Alumno", "Form", "Alumnos", null, new { @class = "btn btn-primary mb-3" })
+@Html.ActionLink("Gestionar Materias", "GetAll","Materias",null, new {@class = "btn btn-success mb-3"})
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(m => m.First().idAlumno)</th>
+            <th>@Html.DisplayNameFor(m => m.First().nombre)</th>
+            <th>@Html.DisplayNameFor(m => m.First().apellidoPaterno)</th>
+            <th>@Html.DisplayNameFor(m => m.First().apellidoMaterno)</th>
+            <th>Acciones</th>
+            <th>Materias</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var alumno in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => alumno.idAlumno)</td>
+                <td>@Html.DisplayFor(modelItem => alumno.nombre)</td>
+                <td>@Html.DisplayFor(modelItem => alumno.apellidoPaterno)</td>
+                <td>@Html.DisplayFor(modelItem => alumno.apellidoMaterno)</td>
+                <td>
+                    @Html.ActionLink("Editar", "Form", new { idAlumno = alumno.idAlumno }, new { @class = "btn btn-warning btn-sm" })
+                    @Html.ActionLink("Eliminar", "Delete", new { idAlumno = alumno.idAlumno }, new { @class = "btn btn-danger btn-sm" })
+                </td>
+                <td>
+                    @Html.ActionLink("Asignar Materias", "Asignar", "AlumnoMaterias", new { idAlumno = alumno.idAlumno }, new { @class = "btn btn-info btn-sm" })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

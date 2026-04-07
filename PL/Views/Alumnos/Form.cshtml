@@ -1,0 +1,58 @@
+﻿@model ML.Alumno
+
+@{
+    ViewData["Title"] = Model.idAlumno == 0 ? "Agregar Alumno" : "Editar Alumno";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+@using (Html.BeginForm("Form", "Alumnos", FormMethod.Post, new { id = "formAlumno" }))
+{
+    @Html.HiddenFor(m => m.idAlumno)
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.nombre, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.nombre, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.nombre, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.apellidoPaterno, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.apellidoPaterno, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.apellidoPaterno, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.apellidoMaterno, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.apellidoMaterno, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.apellidoMaterno, "", new { @class = "text-danger" })
+    </div>
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <a asp-action="GetAll" class="btn btn-secondary">Cancelar</a>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $("#formAlumno").submit(function (e) {
+            e.preventDefault();
+            $.ajax({
+                url: '/Alumnos/Form',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function (response) {
+                    if (response.success) {
+                        alert("Alumno guardado correctamente");
+                        window.location.href = '/Alumnos/GetAll';
+                    } else {
+                        alert(response.message);
+                    }
+                }
+            });
+        });
+    </script>
+}
